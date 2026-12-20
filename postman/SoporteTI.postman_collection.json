@@ -1,0 +1,515 @@
+{
+  "info": {
+    "name": "SoporteTI - API de tickets (sesiones 4 y 5)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Prueba la API real de SoporteTI en XAMPP: http://localhost/soporteti/api. Apache y MySQL deben estar encendidos y la base importada. Ejecutar en orden: nuevoId pasa de una petición a otra y el ticket creado se elimina al final, así la base queda como al inicio."
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost/soporteti/api"
+    },
+    {
+      "key": "nuevoId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Listar tickets (GET)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/tickets.php",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "tickets.php"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+              "pm.test('Responde en menos de 2 segundos', () => pm.expect(pm.response.responseTime).to.be.below(2000));",
+              "const t = pm.response.json();",
+              "pm.test('Hay 8 tickets', () => pm.expect(t).to.have.lengthOf(8));",
+              "pm.test('Cada ticket tiene codigo, titulo y estado', () => { pm.expect(t[0]).to.have.property('codigo'); pm.expect(t[0]).to.have.property('titulo'); pm.expect(t[0]).to.have.property('estado'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Filtrar por estado (GET con parámetro)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/tickets.php?estado=Abierto",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "tickets.php"
+          ],
+          "query": [
+            {
+              "key": "estado",
+              "value": "Abierto"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+              "pm.test('Son 4 abiertos', () => pm.expect(pm.response.json()).to.have.lengthOf(4));",
+              "pm.test('Todos están Abiertos', () => pm.response.json().forEach(t => pm.expect(t.estado).to.eql('Abierto')));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Ver un ticket (GET)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/tickets.php?id=1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "tickets.php"
+          ],
+          "query": [
+            {
+              "key": "id",
+              "value": "1"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+              "pm.test('Es el TK-001', () => pm.expect(pm.response.json().codigo).to.eql('TK-001'));",
+              "pm.test('Es JSON', () => pm.response.to.have.header('Content-Type', /json/));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Ticket que no existe (GET)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/tickets.php?id=9999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "tickets.php"
+          ],
+          "query": [
+            {
+              "key": "id",
+              "value": "9999"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 404', () => pm.response.to.have.status(404));",
+              "pm.test('Mensaje de error', () => pm.expect(pm.response.json().error).to.eql('Ticket no encontrado'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Crear un ticket (POST)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json; charset=UTF-8"
+          },
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/tickets.php",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "tickets.php"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Impresora atascada\",\n  \"descripcion\": \"Se atasca el papel en la bandeja\",\n  \"prioridad\": \"Media\",\n  \"categoria\": \"Hardware\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 201 (creado)', () => pm.response.to.have.status(201));",
+              "const nuevo = pm.response.json();",
+              "pm.test('Devuelve el título enviado', () => pm.expect(nuevo.titulo).to.eql('Impresora atascada'));",
+              "pm.test('Nace Abierto y con código TK-', () => { pm.expect(nuevo.estado).to.eql('Abierto'); pm.expect(nuevo.codigo).to.match(/^TK-/); });",
+              "pm.collectionVariables.set('nuevoId', nuevo.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Crear con datos inválidos (POST)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json; charset=UTF-8"
+          },
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/tickets.php",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "tickets.php"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Abc\",\n  \"prioridad\": \"Media\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 400', () => pm.response.to.have.status(400));",
+              "pm.test('Explica el error', () => pm.expect(pm.response.json().error).to.include('título'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Ver el ticket creado (GET)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/tickets.php?id={{nuevoId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "tickets.php"
+          ],
+          "query": [
+            {
+              "key": "id",
+              "value": "{{nuevoId}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+              "pm.test('Es el ticket creado', () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get('nuevoId'))));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Actualizar el ticket (PUT)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json; charset=UTF-8"
+          },
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/tickets.php?id={{nuevoId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "tickets.php"
+          ],
+          "query": [
+            {
+              "key": "id",
+              "value": "{{nuevoId}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"titulo\": \"Impresora atascada (revisada)\",\n  \"prioridad\": \"Alta\",\n  \"estado\": \"En proceso\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+              "pm.test('Título y prioridad cambiaron', () => { const t = pm.response.json(); pm.expect(t.titulo).to.eql('Impresora atascada (revisada)'); pm.expect(t.prioridad).to.eql('Alta'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. Cerrar el ticket (PATCH)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json; charset=UTF-8"
+          },
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/tickets.php?id={{nuevoId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "tickets.php"
+          ],
+          "query": [
+            {
+              "key": "id",
+              "value": "{{nuevoId}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"estado\": \"Cerrado\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+              "pm.test('Quedó Cerrado', () => pm.expect(pm.response.json().estado).to.eql('Cerrado'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Eliminar el ticket (DELETE)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/tickets.php?id={{nuevoId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "tickets.php"
+          ],
+          "query": [
+            {
+              "key": "id",
+              "value": "{{nuevoId}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+              "pm.test('Eliminado', () => pm.expect(pm.response.json().eliminado).to.eql(true));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11. El ticket eliminado ya no existe (GET)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/tickets.php?id={{nuevoId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "tickets.php"
+          ],
+          "query": [
+            {
+              "key": "id",
+              "value": "{{nuevoId}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 404', () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12. Resumen (GET, tarda 1.5 s)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-API-Key",
+            "value": "{{apiKey}}",
+            "type": "text"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/resumen.php",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "resumen.php"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Estado 200', () => pm.response.to.have.status(200));",
+              "pm.test('Tarda al menos 1 segundo', () => pm.expect(pm.response.responseTime).to.be.above(1000));",
+              "pm.test('Trae el texto del resumen', () => pm.expect(pm.response.json().texto).to.include('Resumen cargado'));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
