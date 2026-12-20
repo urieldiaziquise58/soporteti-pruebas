@@ -1,0 +1,14 @@
+target/
+.idea/
+*.iml
+out/
+capturas/
+test-output/
+postman/resultados.json
+.DS_Store
+
+xampp/soporteti/config.local.php
+**/target/
+automatizacion/capturas/
+*.log
+backup-*.sql
