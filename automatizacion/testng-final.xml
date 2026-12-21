@@ -1,0 +1,7 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- SESIÓN 16: solo el recorrido del proyecto final (para la sustentación) -->
+<suite name="SoporteTI - Proyecto final">
+    <test name="Recorrido completo">
+        <classes><class name="pruebas.S16_ProyectoFinalTest"/></classes>
+    </test>
+</suite>

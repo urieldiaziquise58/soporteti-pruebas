@@ -1,0 +1,8 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- SoporteTI 3.0: pruebas de la migración (requiere haber aplicado migrations/001) -->
+<suite name="SoporteTI - v3.0 Fase 1">
+    <test name="Migracion RBAC y auditoria">
+        <groups><run><include name="v3"/></run></groups>
+        <classes><class name="pruebas.S17_RbacAuditoriaTest"/></classes>
+    </test>
+</suite>

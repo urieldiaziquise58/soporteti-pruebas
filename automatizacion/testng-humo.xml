@@ -1,0 +1,14 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- PRUEBAS DE HUMO: solo lo esencial, grupo "humo" -->
+<suite name="SoporteTI - Humo">
+    <test name="Pruebas de humo">
+        <groups>
+            <run>
+                <include name="humo"/>
+            </run>
+        </groups>
+        <packages>
+            <package name="pruebas"/>
+        </packages>
+    </test>
+</suite>

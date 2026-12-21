@@ -1,0 +1,12 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<!-- SESIÓN 7: la misma clase en dos navegadores (parámetro "navegador") -->
+<suite name="SoporteTI - Cross Browser">
+    <test name="Firefox">
+        <parameter name="navegador" value="firefox"/>
+        <classes><class name="pruebas.S07_WebDriverTest"/></classes>
+    </test>
+    <test name="Chrome">
+        <parameter name="navegador" value="chrome"/>
+        <classes><class name="pruebas.S07_WebDriverTest"/></classes>
+    </test>
+</suite>
