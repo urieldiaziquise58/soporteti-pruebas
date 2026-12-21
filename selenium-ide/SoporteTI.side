@@ -1,0 +1,256 @@
+{
+  "id": "db806ec1-2fcb-4ff6-9439-418bc404b5f7",
+  "version": "2.0",
+  "name": "SoporteTI",
+  "url": "http://localhost/soporteti",
+  "tests": [
+    {
+      "id": "008380fa-a386-4688-9371-557c95cd924e",
+      "name": "Login correcto",
+      "commands": [
+        {
+          "id": "25ca878d-1dc2-434d-9994-d1b2f1cebdf6",
+          "comment": "",
+          "command": "open",
+          "target": "/login.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "4c832daa-8c5b-4d42-93b7-c24bc1136233",
+          "comment": "",
+          "command": "setWindowSize",
+          "target": "1280x800",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "571696f5-e059-45f3-a34d-18f790b212c4",
+          "comment": "",
+          "command": "type",
+          "target": "id=usuario",
+          "targets": [],
+          "value": "ana"
+        },
+        {
+          "id": "64472ca6-9274-4738-a817-36434a7bcc63",
+          "comment": "",
+          "command": "type",
+          "target": "id=clave",
+          "targets": [],
+          "value": "1234"
+        },
+        {
+          "id": "e8ac03dc-a67b-472c-9263-efe05afb7e60",
+          "comment": "",
+          "command": "click",
+          "target": "id=btnIngresar",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "01ea10c2-a4e8-4125-b8cd-5b4d35b28151",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "id=bienvenida",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "dafe32cd-780a-415e-bd2a-e561178c12db",
+          "comment": "",
+          "command": "assertText",
+          "target": "id=bienvenida",
+          "targets": [],
+          "value": "Bienvenido(a), Ana Quispe"
+        }
+      ]
+    },
+    {
+      "id": "591283e7-d9e3-4dd7-8a52-f5c8582f50b7",
+      "name": "Login con clave incorrecta",
+      "commands": [
+        {
+          "id": "9edb01b4-673c-4173-b01f-ee3a23efda30",
+          "comment": "",
+          "command": "open",
+          "target": "/login.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "ef97ddd7-9e08-4d6b-8867-a468d7fcac7b",
+          "comment": "",
+          "command": "type",
+          "target": "id=usuario",
+          "targets": [],
+          "value": "ana"
+        },
+        {
+          "id": "85ad8f66-ad70-41c9-b211-19e854306967",
+          "comment": "",
+          "command": "type",
+          "target": "id=clave",
+          "targets": [],
+          "value": "9999"
+        },
+        {
+          "id": "448a76d8-b010-484d-9c3a-03be502dc88d",
+          "comment": "",
+          "command": "click",
+          "target": "id=btnIngresar",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "f96950e7-5891-4206-abc6-47a9dcb222e6",
+          "comment": "",
+          "command": "assertText",
+          "target": "id=error",
+          "targets": [],
+          "value": "Usuario o clave incorrectos"
+        }
+      ]
+    },
+    {
+      "id": "bf9a3132-4700-43d3-8705-7a6b13ded5fe",
+      "name": "Buscar un ticket",
+      "commands": [
+        {
+          "id": "f7c09274-8c25-4e69-b2ea-672a30023a2f",
+          "comment": "",
+          "command": "open",
+          "target": "/login.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "f1ea87ed-387e-400a-bc82-78fb2fac4a38",
+          "comment": "",
+          "command": "type",
+          "target": "id=usuario",
+          "targets": [],
+          "value": "ana"
+        },
+        {
+          "id": "64f5c0dc-7855-4473-8ff6-ac4f4925cf16",
+          "comment": "",
+          "command": "type",
+          "target": "id=clave",
+          "targets": [],
+          "value": "1234"
+        },
+        {
+          "id": "6088e5a2-aaf3-4a1e-8678-653ba3058df6",
+          "comment": "",
+          "command": "click",
+          "target": "id=btnIngresar",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "eddac285-4d2d-4a34-bd0f-7587c254395d",
+          "comment": "",
+          "command": "type",
+          "target": "id=buscar",
+          "targets": [],
+          "value": "wifi"
+        },
+        {
+          "id": "3e57853b-708e-4896-b81d-db03d0953c03",
+          "comment": "",
+          "command": "click",
+          "target": "id=btnBuscar",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "abdb506c-1a54-4801-83c1-6cd50af5e36b",
+          "comment": "",
+          "command": "waitForElementPresent",
+          "target": "id=fila-TK-002",
+          "targets": [],
+          "value": "5000"
+        },
+        {
+          "id": "511f31a8-19c4-493b-a3c2-e95dbd46d1fe",
+          "comment": "",
+          "command": "assertText",
+          "target": "id=resultado",
+          "targets": [],
+          "value": "1 ticket encontrado"
+        }
+      ]
+    },
+    {
+      "id": "4aa8c06c-d1df-4f51-9f09-89c0ebd846a8",
+      "name": "Esperar el resumen",
+      "commands": [
+        {
+          "id": "4e58c5fb-c584-48dd-89d3-bf49bca0dad2",
+          "comment": "",
+          "command": "open",
+          "target": "/login.php",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "489924cb-7d2f-478a-b464-87f89e2620d1",
+          "comment": "",
+          "command": "type",
+          "target": "id=usuario",
+          "targets": [],
+          "value": "luis"
+        },
+        {
+          "id": "a67dd5e4-6b6f-42d3-86c5-6e4b2e5570ac",
+          "comment": "",
+          "command": "type",
+          "target": "id=clave",
+          "targets": [],
+          "value": "abcd"
+        },
+        {
+          "id": "04896aab-13b9-4bc1-ab1c-2b496f4440f1",
+          "comment": "",
+          "command": "click",
+          "target": "id=btnIngresar",
+          "targets": [],
+          "value": ""
+        },
+        {
+          "id": "ad5eaac2-c65f-4278-932f-f080123b2359",
+          "comment": "",
+          "command": "waitForElementVisible",
+          "target": "id=resumen",
+          "targets": [],
+          "value": "10000"
+        },
+        {
+          "id": "8b9d8910-4bd8-4c5b-9e60-33f827964ce7",
+          "comment": "",
+          "command": "verifyText",
+          "target": "id=resumen",
+          "targets": [],
+          "value": "regexp:Resumen cargado: \\d+ tickets.*"
+        }
+      ]
+    }
+  ],
+  "suites": [
+    {
+      "id": "b133cc59-5ba1-4562-b57a-530b46b97e56",
+      "name": "Todas",
+      "persistSession": false,
+      "parallel": false,
+      "timeout": 300,
+      "tests": [
+        "008380fa-a386-4688-9371-557c95cd924e"
+      ]
+    }
+  ],
+  "urls": [
+    "http://localhost/soporteti"
+  ],
+  "plugins": []
+}
