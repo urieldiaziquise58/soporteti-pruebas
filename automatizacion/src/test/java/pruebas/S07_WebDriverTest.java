@@ -20,7 +20,7 @@ public class S07_WebDriverTest extends PruebaBase {
     @Test(groups = {"regresion"}, description = "Se puede saber en qué navegador corre la prueba")
     public void navegadorEnUso() {
         driver.get(Rutas.pagina("login.php"));
-        String nombre = ((RemoteWebDriver) driver).getCapabilities().getBrowserName();
+        String nombre = ((org.openqa.selenium.HasCapabilities) driver).getCapabilities().getBrowserName();
         System.out.println("Navegador en uso: " + nombre);
         Assert.assertFalse(nombre.isEmpty());
     }

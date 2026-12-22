@@ -46,6 +46,21 @@ public class Navegador {
         } else {
             driver.manage().window().maximize();
         }
+        // Pausa visual despues de cada accion. -Dpausa=0 la quita; en headless no se aplica.
+        long pausa = sinVentana ? 0 : Long.getLong("pausa", 800);
+        if (pausa > 0) {
+            driver = new org.openqa.selenium.support.events.EventFiringDecorator<WebDriver>(
+                    new org.openqa.selenium.support.events.WebDriverListener() {
+                        @Override
+                        public void afterAnyCall(Object objeto, java.lang.reflect.Method metodo, Object[] args, Object resultado) {
+                            if (java.util.Set.of("get", "click", "sendKeys", "back", "forward", "accept", "dismiss",
+                                    "selectByVisibleText").contains(metodo.getName())) {
+                                try { Thread.sleep(pausa); }
+                                catch (InterruptedException e) { Thread.currentThread().interrupt(); }
+                            }
+                        }
+                    }).decorate(driver);
+        }
         return driver;
     }
 }
