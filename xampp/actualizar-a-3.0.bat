@@ -10,5 +10,7 @@ echo Copia creada: %COPIA%
 xcopy /E /I /Y "%~dp0soporteti" "%XAMPP%\htdocs\soporteti"
 "%MYSQL%\mysql.exe" -u root --default-character-set=utf8mb4 < "%~dp0migrations\001_fundacion_rbac_auditoria.sql"
 if errorlevel 1 ( echo Fallo la migracion. Restaure con: mysql -u root soporteti ^< "%COPIA%" & pause & exit /b 1 )
+"%MYSQL%\mysql.exe" -u root --default-character-set=utf8mb4 < "%~dp0migrations\003_funciones_v3.sql"
+if errorlevel 1 ( echo Fallo la migracion 003. Restaure con: mysql -u root soporteti ^< "%COPIA%" & pause & exit /b 1 )
 echo Migracion aplicada. Verifique con migrations\001_verificacion.sql
 pause

@@ -21,7 +21,8 @@ public class S09_InteraccionesTest extends PruebaBase {
         driver.findElement(By.id("usuario")).sendKeys("ana");
         driver.findElement(By.id("usuario")).clear();
         driver.findElement(By.id("btnIngresar")).click();
-        Assert.assertEquals(driver.findElement(By.id("error")).getText(), "Ingrese usuario y clave");
+        new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(10))
+                .until(org.openqa.selenium.support.ui.ExpectedConditions.textToBe(By.id("error"), "Ingrese usuario y clave"));
     }
 
     @Test(groups = {"regresion"}, description = "Marcar y desmarcar una casilla")

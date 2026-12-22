@@ -2,14 +2,19 @@
 require 'conexion.php';
 requiere_usuario();
 
+// RBAC: quien no tiene tickets.ver_todos solo ve sus propios tickets
+$verTodos = tiene_permiso($conexion, 'tickets.ver_todos');
+$puedeActualizar = tiene_permiso($conexion, 'tickets.actualizar');
+$yo = (int)$_SESSION['id'];
+
 // Cerrar un ticket (lo envía el formulario de cada fila, después de confirmar)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['cerrar'])) {
     if (!validar_csrf()) { http_response_code(403); exit('Solicitud no válida. Recargue la página.'); }
-    $codigo = $_POST['cerrar'];
-    $sql = $conexion->prepare("UPDATE tickets SET estado = 'Cerrado' WHERE codigo = ? AND estado <> 'Cerrado'");
-    $sql->bind_param('s', $codigo);
-    $sql->execute();
-    if ($sql->affected_rows > 0) {
+    requiere_permiso($conexion, 'tickets.actualizar');
+    $codigo = (string)$_POST['cerrar'];
+    $fila = consulta($conexion, 'SELECT id, estado FROM tickets WHERE codigo = ?', 's', [$codigo])[0] ?? null;
+    if ($fila && $fila['estado'] !== 'Cerrado') {
+        cambiar_estado_ticket($conexion, (int)$fila['id'], $fila['estado'], 'Cerrado');
         $_SESSION['mensaje'] = 'Ticket ' . $codigo . ' cerrado';
         auditar($conexion, 'ticket_cerrado', 'ticket', $codigo);
     }
@@ -22,14 +27,13 @@ unset($_SESSION['mensaje']);
 // Buscar y filtrar
 $buscar = trim($_GET['buscar'] ?? '');
 $estado = $_GET['estado'] ?? 'Todos';
-$patron = '%' . $buscar . '%';
-if ($estado === 'Todos' || $estado === '') {
-    $sql = $conexion->prepare('SELECT codigo, titulo, prioridad, estado FROM tickets WHERE titulo LIKE ? ORDER BY id');
-    $sql->bind_param('s', $patron);
-} else {
-    $sql = $conexion->prepare('SELECT codigo, titulo, prioridad, estado FROM tickets WHERE titulo LIKE ? AND estado = ? ORDER BY id');
-    $sql->bind_param('ss', $patron, $estado);
-}
+$donde = 'titulo LIKE ?';
+$tipos = 's';
+$params = ['%' . $buscar . '%'];
+if ($estado !== 'Todos' && $estado !== '') { $donde .= ' AND estado = ?'; $tipos .= 's'; $params[] = $estado; }
+if (!$verTodos) { $donde .= ' AND usuario_id = ?'; $tipos .= 'i'; $params[] = $yo; }
+$sql = $conexion->prepare("SELECT codigo, titulo, prioridad, estado FROM tickets WHERE $donde ORDER BY id");
+$sql->bind_param($tipos, ...$params);
 $sql->execute();
 $tickets = $sql->get_result()->fetch_all(MYSQLI_ASSOC);
 $n = count($tickets);
@@ -55,6 +59,7 @@ if ($esAdmin) {
         <a href="salir.php"><button id="btnSalir" class="gris" type="button">Cerrar sesión</button></a>
     </div>
 </header>
+<?php include 'menu.php'; ?>
 <main>
     <div class="tarjeta">
         <h2 style="margin-top:0">Resumen</h2>
@@ -79,16 +84,18 @@ if ($esAdmin) {
             <tbody>
             <?php foreach ($tickets as $t): ?>
                 <tr id="fila-<?= e($t['codigo']) ?>">
-                    <td><?= e($t['codigo']) ?></td>
+                    <td><a id="ver-<?= e($t['codigo']) ?>" href="ticket.php?codigo=<?= e($t['codigo']) ?>"><?= e($t['codigo']) ?></a></td>
                     <td><?= e($t['titulo']) ?></td>
                     <td><?= e($t['prioridad']) ?></td>
                     <td id="estado-<?= e($t['codigo']) ?>" class="<?= e(str_replace(' ', '-', $t['estado'])) ?>"><?= e($t['estado']) ?></td>
                     <td>
+                        <?php if ($puedeActualizar): ?>
                         <form method="post" style="margin:0" onsubmit="return confirm('¿Cerrar el ticket <?= e($t['codigo']) ?>?')">
                             <?= csrf_field() ?>
                             <input type="hidden" name="cerrar" value="<?= e($t['codigo']) ?>">
                             <button id="btnCerrar-<?= e($t['codigo']) ?>" class="rojo" type="submit" <?= $t['estado'] === 'Cerrado' ? 'disabled' : '' ?>>Cerrar</button>
                         </form>
+                        <?php endif; ?>
                     </td>
                 </tr>
             <?php endforeach; ?>

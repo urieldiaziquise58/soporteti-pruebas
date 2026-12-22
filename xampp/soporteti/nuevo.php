@@ -1,6 +1,7 @@
 <?php
 require 'conexion.php';
 requiere_usuario();
+requiere_permiso($conexion, 'tickets.crear');
 
 $categorias = ['Hardware', 'Software', 'Redes', 'Cuentas'];
 $prioridades = ['baja' => 'Baja', 'media' => 'Media', 'alta' => 'Alta'];
@@ -24,8 +25,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (mb_strlen($titulo) < 5 || mb_strlen($titulo) > 100) {
         $error = 'El título debe tener entre 5 y 100 caracteres';
-    } elseif ($descripcion === '' || mb_strlen($descripcion) > 5000) {
-        $error = 'La descripción es obligatoria y no debe superar 5000 caracteres';
+    } elseif ($descripcion === '') {
+        $error = 'La descripción es obligatoria';
+    } elseif (mb_strlen($descripcion) > 5000) {
+        $error = 'La descripción no debe superar 5000 caracteres';
     } else {
         $textoPrioridad = $prioridades[$prioridad];
         $u = $urgente ? 1 : 0;
@@ -41,6 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $sql->bind_param('si', $codigo, $id);
         $sql->execute();
 
+        registrar_historial($conexion, (int)$id, 'estado', null, 'Abierto');
         auditar($conexion, 'ticket_creado', 'ticket', $codigo, ['prioridad' => $textoPrioridad, 'categoria' => $categoria, 'urgente' => (bool)$u]);
         $mensaje = 'Ticket registrado: ' . $titulo . ' (' . $textoPrioridad . ($urgente ? ' - URGENTE' : '') . ')';
         $titulo = '';

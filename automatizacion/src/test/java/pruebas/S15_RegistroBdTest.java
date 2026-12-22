@@ -25,7 +25,7 @@ public class S15_RegistroBdTest extends PruebaBase {
         Assert.assertEquals(registro.leerMensaje(), "Cuenta creada para prueba_auto");
 
         Assert.assertEquals(ConsultasBD.nombreDeUsuario(USUARIO), "Usuario De Prueba");
-        Assert.assertEquals(ConsultasBD.rolDeUsuario(USUARIO), "Técnico");
+        Assert.assertEquals(ConsultasBD.rolDeUsuario(USUARIO), "Solicitante");
     }
 
     @Test(groups = {"regresion"}, description = "La cuenta nueva puede iniciar sesión")

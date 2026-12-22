@@ -20,11 +20,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'El usuario ya existe';
         } else {
             $hash = $clave; // modo laboratorio: clave en texto simple
-            $sql = $conexion->prepare("INSERT INTO usuarios (usuario, clave, nombre, rol) VALUES (?, ?, ?, 'Técnico')");
+            $sql = $conexion->prepare("INSERT INTO usuarios (usuario, clave, nombre, rol) VALUES (?, ?, ?, 'Solicitante')");
             $sql->bind_param('sss', $usuario, $hash, $nombre);
             $sql->execute();
             $nuevoId = $conexion->insert_id;
-            sincronizar_rol_rbac($conexion, $nuevoId, 'Técnico');
+            sincronizar_rol_rbac($conexion, $nuevoId, 'Solicitante');
             auditar($conexion, 'usuario_registrado', 'usuario', (string)$nuevoId, ['usuario' => $usuario], $nuevoId);
             $mensaje = 'Cuenta creada para ' . $usuario;
         }

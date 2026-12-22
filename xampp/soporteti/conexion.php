@@ -33,3 +33,4 @@ function requiere_usuario() {
 
 // SoporteTI 3.0: helpers RBAC y auditoría (requieren la migración 001).
 require_once __DIR__ . '/authz.php';
+require_once __DIR__ . '/negocio.php';

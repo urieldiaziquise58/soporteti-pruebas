@@ -1,3 +1,4 @@
+
 package pages;
 
 import org.openqa.selenium.By;
@@ -9,7 +10,7 @@ import org.openqa.selenium.support.ui.WebDriverWait;
 
 import java.time.Duration;
 
-// Lo que TODAS las páginas comparten: el driver, la espera explícita y las acciones básicas
+// Clase base que comparten todos los Page Objects.
 public class PaginaBase {
 
     protected WebDriver driver;
@@ -18,31 +19,52 @@ public class PaginaBase {
     public PaginaBase(WebDriver driver) {
         this.driver = driver;
         this.espera = new WebDriverWait(driver, Duration.ofSeconds(10));
-        // la página se recarga al enviar formularios: si un elemento queda "viejo" se vuelve a buscar
+
+        // Ignorar referencias obsoletas durante las esperas.
         this.espera.ignoring(StaleElementReferenceException.class);
     }
 
+    // Escribir en un campo de formulario.
     protected void escribir(By localizador, String texto) {
-        WebElement campo = espera.until(ExpectedConditions.visibilityOfElementLocated(localizador));
+        WebElement campo = espera.until(
+                ExpectedConditions.visibilityOfElementLocated(localizador)
+        );
+
         campo.clear();
         campo.sendKeys(texto);
     }
 
+    // Hacer clic en un elemento.
     protected void hacerClic(By localizador) {
-        espera.until(ExpectedConditions.elementToBeClickable(localizador)).click();
+        espera.until(
+                ExpectedConditions.elementToBeClickable(localizador)
+        ).click();
     }
 
+    // Leer el texto de un elemento visible.
     protected String leerTexto(By localizador) {
-        return espera.until(ExpectedConditions.visibilityOfElementLocated(localizador)).getText();
+        return espera.until(
+                ExpectedConditions.visibilityOfElementLocated(localizador)
+        ).getText();
     }
 
-    // Para mensajes que SIEMPRE existen pero vacíos (como #error): espera a que tengan texto
+    // Esperar hasta que un elemento tenga contenido.
     protected String leerTextoNoVacio(By localizador) {
-        espera.until(d -> !d.findElement(localizador).getText().isEmpty());
+        espera.until(
+                d -> !d.findElement(localizador).getText().isEmpty()
+        );
+
         return driver.findElement(localizador).getText();
     }
 
-    // ¿Existe el elemento en la página? (no lanza excepción si no está)
+    // Esperar hasta que el elemento anterior sea reemplazado o eliminado.
+    protected void esperarRecargaDe(WebElement elementoAnterior) {
+        espera.until(
+                ExpectedConditions.stalenessOf(elementoAnterior)
+        );
+    }
+
+    // Comprobar si un elemento existe en la página.
     protected boolean existe(By localizador) {
         return !driver.findElements(localizador).isEmpty();
     }

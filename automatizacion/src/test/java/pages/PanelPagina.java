@@ -93,7 +93,35 @@ public class PanelPagina extends PaginaBase {
         return new LoginPagina(driver);
     }
 
+    public TicketPagina abrirTicket(String idTicket) {
+        hacerClic(By.id("ver-" + idTicket));
+        return new TicketPagina(driver);
+    }
+
+    public DashboardPagina irADashboard() {
+        hacerClic(By.id("enlaceDashboard"));
+        return new DashboardPagina(driver);
+    }
+
+    public UsuariosPagina irAUsuarios() {
+        hacerClic(By.id("enlaceUsuarios"));
+        return new UsuariosPagina(driver);
+    }
+
+    public AuditoriaPagina irAAuditoria() {
+        hacerClic(By.id("enlaceAuditoria"));
+        return new AuditoriaPagina(driver);
+    }
+
     // 3. LECTURAS
+    public boolean hayEnlace(String idEnlace) {
+        return existe(By.id(idEnlace));
+    }
+
+    public boolean hayBotonCerrar(String idTicket) {
+        return existe(botonCerrarDe(idTicket));
+    }
+
     public String leerBienvenida() {
         return leerTexto(bienvenida);
     }

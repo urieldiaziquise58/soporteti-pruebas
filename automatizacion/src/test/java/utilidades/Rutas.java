@@ -5,7 +5,7 @@ package utilidades;
 public class Rutas {
 
     public static String base() {
-        String base = System.getProperty("base.url", "http://localhost:8080/soporteti/");
+        String base = System.getProperty("base.url", "http://localhost/soporteti/");
         return base.endsWith("/") ? base : base + "/";
     }
 

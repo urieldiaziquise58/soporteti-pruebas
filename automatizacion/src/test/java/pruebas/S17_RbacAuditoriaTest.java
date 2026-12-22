@@ -53,9 +53,9 @@ public class S17_RbacAuditoriaTest {
         Assert.assertEquals(escalar(sql, "rosa", "TECNICO"), 1);
     }
 
-    @Test(groups = {"v3"}, description = "Administrador tiene los 10 permisos; técnico no administra usuarios")
+    @Test(groups = {"v3"}, description = "Administrador tiene los 11 permisos; técnico no administra usuarios")
     public void permisosPorRol() throws SQLException {
-        Assert.assertEquals(permisosDe("ana").size(), 10);
+        Assert.assertEquals(permisosDe("ana").size(), 11);
         Set<String> tecnico = permisosDe("luis");
         Assert.assertTrue(tecnico.contains("tickets.actualizar"));
         Assert.assertFalse(tecnico.contains("usuarios.gestionar"), "El técnico no debe gestionar usuarios");
@@ -64,7 +64,7 @@ public class S17_RbacAuditoriaTest {
 
     @Test(groups = {"v3"}, description = "Solicitante: solo permisos propios (rol sin cuentas de demo)")
     public void permisosDelSolicitante() throws SQLException {
-        Assert.assertEquals(escalar("SELECT COUNT(*) FROM roles r JOIN rol_permiso rp ON rp.rol_id=r.id WHERE r.codigo='SOLICITANTE'"), 2);
+        Assert.assertEquals(escalar("SELECT COUNT(*) FROM roles r JOIN rol_permiso rp ON rp.rol_id=r.id WHERE r.codigo='SOLICITANTE'"), 3);
     }
 
     @Test(groups = {"v3"}, description = "Objetivos SLA por prioridad")
@@ -77,7 +77,7 @@ public class S17_RbacAuditoriaTest {
     @Test(groups = {"v3"}, description = "Índices de tickets creados")
     public void indicesDeTickets() throws SQLException {
         Assert.assertEquals(escalar("SELECT COUNT(DISTINCT index_name) FROM information_schema.statistics "
-                + "WHERE table_schema=DATABASE() AND table_name='tickets' AND index_name LIKE 'idx_tickets_%'"), 3);
+                + "WHERE table_schema=DATABASE() AND table_name='tickets' AND index_name LIKE 'idx_tickets_%'"), 4);
     }
 
     @Test(groups = {"v3"}, description = "La migración no eliminó usuarios ni tickets")

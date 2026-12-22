@@ -7,7 +7,8 @@ header('Cache-Control: no-store');
 usleep(1500000);
 
 $cuenta = ['Abierto' => 0, 'En proceso' => 0, 'Cerrado' => 0];
-$res = $conexion->query('SELECT estado, COUNT(*) AS n FROM tickets GROUP BY estado');
+$filtro = tiene_permiso($conexion, 'tickets.ver_todos') ? '' : ' WHERE usuario_id = ' . (int)$_SESSION['id'];
+$res = $conexion->query("SELECT estado, COUNT(*) AS n FROM tickets$filtro GROUP BY estado");
 while ($fila = $res->fetch_assoc()) {
     $cuenta[$fila['estado']] = (int)$fila['n'];
 }

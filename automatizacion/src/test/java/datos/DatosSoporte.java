@@ -53,7 +53,7 @@ public class DatosSoporte {
                 {"", "prueba_x1", "1234", "Complete todos los campos"},
                 {"Sin Usuario", "", "1234", "Complete todos los campos"},
                 {"Sin Clave", "prueba_x2", "", "Complete todos los campos"},
-                {"Otra Ana", "ana", "9999", "El usuario ya existe"}
+                {"Otra Ana", "ana", "clave999", "El usuario ya existe"}
         };
     }
 }

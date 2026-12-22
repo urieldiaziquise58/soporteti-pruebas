@@ -3,6 +3,7 @@
 -- Importar en phpMyAdmin: pestaña Importar -> este archivo
 -- Instalación DESDE CERO (versión 3.0): borra y recrea la base. Se puede reimportar cuando quiera.
 -- =====================================================
+SET NAMES utf8mb4;
 DROP DATABASE IF EXISTS soporteti;
 CREATE DATABASE soporteti CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
 USE soporteti;
@@ -170,3 +171,56 @@ JOIN roles r ON r.codigo = CASE
   ELSE 'SOLICITANTE' END;
 
 INSERT IGNORE INTO configuracion_sla (prioridad,horas_objetivo) VALUES ('Alta',4),('Media',12),('Baja',24);
+
+-- =====================================================
+-- SoporteTI 3.0: asignación, comentarios e historial (igual que migrations/003)
+-- =====================================================
+ALTER TABLE tickets
+    ADD COLUMN IF NOT EXISTS asignado_a  INT NULL,
+    ADD COLUMN IF NOT EXISTS actualizado DATETIME NULL,
+    ADD COLUMN IF NOT EXISTS cerrado_en  DATETIME NULL;
+ALTER TABLE tickets ADD INDEX IF NOT EXISTS idx_tickets_asignado (asignado_a);
+DROP PROCEDURE IF EXISTS sp_soporteti_fk_asignado;
+DELIMITER //
+CREATE PROCEDURE sp_soporteti_fk_asignado()
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM information_schema.table_constraints
+                   WHERE table_schema = DATABASE() AND table_name = 'tickets' AND constraint_name = 'fk_tickets_asignado') THEN
+        ALTER TABLE tickets ADD CONSTRAINT fk_tickets_asignado FOREIGN KEY (asignado_a) REFERENCES usuarios(id) ON DELETE SET NULL;
+    END IF;
+END//
+DELIMITER ;
+CALL sp_soporteti_fk_asignado();
+DROP PROCEDURE sp_soporteti_fk_asignado;
+
+CREATE TABLE IF NOT EXISTS comentarios (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    ticket_id INT NOT NULL, usuario_id INT NOT NULL,
+    texto VARCHAR(1000) NOT NULL, interno TINYINT(1) NOT NULL DEFAULT 0,
+    creado DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_comentarios_ticket (ticket_id, creado),
+    FOREIGN KEY (ticket_id) REFERENCES tickets(id) ON DELETE CASCADE,
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS historial_ticket (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    ticket_id INT NOT NULL, usuario_id INT NULL,
+    campo VARCHAR(30) NOT NULL, valor_anterior VARCHAR(100) NULL, valor_nuevo VARCHAR(100) NULL,
+    creado DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_historial_ticket (ticket_id, creado),
+    FOREIGN KEY (ticket_id) REFERENCES tickets(id) ON DELETE CASCADE,
+    FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+INSERT IGNORE INTO permisos (codigo,nombre,descripcion) VALUES
+('tickets.comentar','Comentar tickets','Agregar comentarios a tickets visibles');
+INSERT IGNORE INTO rol_permiso (rol_id,permiso_id)
+SELECT r.id,p.id FROM roles r JOIN permisos p ON p.codigo='tickets.comentar';
+
+-- Datos de demostración: responsables y fechas (TK-001 y TK-002 quedan vencidos según el SLA)
+UPDATE tickets SET asignado_a = 2 WHERE codigo IN ('TK-001','TK-002','TK-006');
+UPDATE tickets SET asignado_a = 3 WHERE codigo IN ('TK-003','TK-004','TK-007');
+UPDATE tickets SET creado = NOW() - INTERVAL 48 HOUR WHERE codigo IN ('TK-001','TK-002');
+UPDATE tickets SET creado = NOW() - INTERVAL 10 HOUR, cerrado_en = NOW() WHERE codigo = 'TK-003';
+UPDATE tickets SET creado = NOW() - INTERVAL 6 HOUR,  cerrado_en = NOW() WHERE codigo = 'TK-007';
